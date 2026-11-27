@@ -1,0 +1,36 @@
+name: Run Telegram Hosting Bot
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+  schedule:
+    # ၆ နာရီခြားတစ်ခါ အလိုအလျောက် ပြန်နှိုးရန် (UTC time)
+    - cron: '0 */6 * * *'
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyTelegramBotAPI psutil
+
+      - name: Run Hosting Bot
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          ADMIN_ID: ${{ secrets.ADMIN_ID }}
+        run: |
+          # Code ထဲက hardcoded token/admin_id အစား Environment Variable သုံးလိုပါက
+          # bot.py ထဲမှာ os.getenv("BOT_TOKEN") နှင့် int(os.getenv("ADMIN_ID", "0")) ပြောင်းသုံးပါ။
+          python bot.py
